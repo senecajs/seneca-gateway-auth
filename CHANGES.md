@@ -31,3 +31,14 @@ history.
 * The tests check the resolved `spec` options and the gateway hooks an
   active spec adds, and run a message through `@seneca/gateway` with the
   `lambda_cookie` spec, with and without a valid cookie.
+* Tests run on the Node.js test runner (`node:test`) with
+  `node:assert/strict` instead of jest 29. The tests stay in TypeScript:
+  `npm test` compiles them with `src/` into `dist-test/` (`tsc -p test`,
+  ignored by git) and runs them. The 4 tests are the same. `toEqual` is
+  `equal` or `deepEqual` and `toMatchObject` is `partialDeepStrictEqual`.
+  `npm test` prints a coverage report of `src/`, as jest did, with no
+  threshold. jest, `@types/jest`, esbuild, esbuild-jest, `jest.config.js`
+  and the `test-watch` script are removed. `@types/node` `^24.0.0` is a
+  declared development dependency, since `npm run build` needs it and jest
+  no longer brings it in. The repository has an `.nvmrc` that selects
+  Node.js 24.

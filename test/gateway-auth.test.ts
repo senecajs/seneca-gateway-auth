@@ -1,3 +1,6 @@
+import { describe, test } from 'node:test'
+import assert from 'node:assert/strict'
+
 import GatewayAuth from '../src/gateway-auth'
 
 const Seneca = require('seneca')
@@ -35,7 +38,7 @@ describe('gateway-auth', () => {
     await seneca.ready()
 
     // Specs that are not given stay out of the options (azure_cookie).
-    expect(seneca.find_plugin('gateway_auth').options.spec).toEqual({
+    assert.deepEqual(seneca.find_plugin('gateway_auth').options.spec, {
       express_cookie: {
         active: true,
         token: { name: 'seneca-auth' },
@@ -51,7 +54,7 @@ describe('gateway-auth', () => {
         user: { auth: true, require: false },
       },
     })
-    expect(hooks.sort()).toEqual(['express/action', 'express/custom'])
+    assert.deepEqual(hooks.sort(), ['express/action', 'express/custom'])
   })
 
   test('lambda-cookie', async () => {
@@ -81,15 +84,15 @@ describe('gateway-auth', () => {
 
     // The cookie identifies the user, who is the principal of the message.
     let res = await handler({ foo: 1 }, event('a=b; my-auth=t1'))
-    expect(res.error).toEqual(false)
-    expect(res.out).toMatchObject({ user: 'u1', login: 'l1' })
+    assert.equal(res.error, false)
+    assert.partialDeepStrictEqual(res.out, { user: 'u1', login: 'l1' })
 
     // Without a valid cookie the message is refused with a 401 status.
     res = await handler({ foo: 1 }, event())
-    expect(res).toEqual({ ok: false, why: 'no-user', gateway$: { status: 401 } })
+    assert.deepEqual(res, { ok: false, why: 'no-user', gateway$: { status: 401 } })
 
     res = await handler({ foo: 1 }, event('my-auth=t2'))
-    expect(res).toEqual({ ok: false, why: 'no-user', gateway$: { status: 401 } })
+    assert.deepEqual(res, { ok: false, why: 'no-user', gateway$: { status: 401 } })
   })
 
 })
